@@ -65,6 +65,7 @@ pub mod situations;
 pub mod status;
 mod token;
 pub mod views;
+pub mod voice_routes;
 pub mod wire;
 
 pub use down::{Down, DownError, down};

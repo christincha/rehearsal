@@ -24,4 +24,5 @@ pub mod retention;
 pub mod service;
 pub mod shell;
 pub mod simulate;
+mod voice;
 mod watch;
