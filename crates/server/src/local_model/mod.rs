@@ -81,6 +81,7 @@ impl Config {
             intake::methods::recall_prompt(),
             intake::naming_prompt(),
             memory::extraction_prompt(),
+            advisor::situations::asks::prompt(),
         ] {
             let name = p.name.clone();
             let version = p.version;
