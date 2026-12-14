@@ -20,6 +20,9 @@
 //!   count; anything due today or tomorrow comes anyway as one grouped line. The rest
 //!   waits in "later", by due time. Nothing is delivered after its date: what was not
 //!   delivered in time is listed as missed.
+//! - [`meetings`]: before a meeting on your calendar, a check-in with what is open with
+//!   each person in it: their asks you have not answered, promises in both directions,
+//!   and situations that can be raised there (#136).
 //! - [`links`]: the first step of a choice you took becomes an action item, and an item
 //!   that is late or at risk raises a situation, once.
 //! - [`notify`]: local notifications, only if you turn them on.
@@ -30,6 +33,7 @@
 pub mod checkins;
 pub mod clock;
 pub mod links;
+pub mod meetings;
 pub mod notify;
 mod tables;
 
@@ -51,6 +55,7 @@ pub use checkins::{
     Asked, CheckIn, CheckInKind, CheckInState, ChoiceLine, Compared, ProposalShown, Review,
     ReviewLine,
 };
+pub use meetings::{Meeting, OpenAsk, Person, Promise, ToRaise};
 pub use notify::{Desktop, Note, Notify, Silent};
 
 /// How long a check-in question waits for your answer before its forecast goes void.
