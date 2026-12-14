@@ -11,7 +11,11 @@
 //!   made in;
 //! - decided: a choice you took in the week, by you in the app or by a message you sent,
 //!   citing the record of the choice;
-//! - next: a confirmed promise you owe that is still open, by its date.
+//! - next: a confirmed promise you owe that is still open, by its date, or an ask made
+//!   of you (issue 127) that you have not answered.
+//!
+//! A line cites its record as the log holds it now: the edited message, and no line once
+//! the message is deleted.
 //!
 //! A line's project is the `work/project` its record names, or reaches through a link
 //! that carries it; for a decision, the situation's subject or the record that raised
@@ -29,6 +33,7 @@ use kernel::nouns::{EntityId, Event, EventId, Span, Time};
 use serde::Serialize;
 use store::Db;
 
+use crate::situations::asks::ASKED_YOU;
 use crate::situations::{Advisor, BY_MESSAGE, Result, display_name};
 use crate::triggers;
 use commitments::{Commitments, Item, Party, State};
@@ -175,12 +180,15 @@ pub fn draft(
             let Some((part, text)) = promise_line(db, world, &i, &in_week, &day)? else {
                 continue;
             };
+            let Some(record) = current(db, &by_id, &i.record)? else {
+                continue;
+            };
             found.push((
-                project_of(&i.record),
+                project_of(&record),
                 Line {
                     part,
                     text,
-                    cites: vec![i.record.clone()],
+                    cites: vec![record],
                     at: if part == Part::Landed {
                         i.ended_at.unwrap_or(i.found_at)
                     } else {
@@ -251,6 +259,27 @@ pub fn draft(
     })
 }
 
+/// The version of a record the log holds now: itself, or the edit that replaced it. None
+/// when it was deleted.
+fn current(db: &Db, held: &BTreeMap<&str, &Event>, id: &EventId) -> Result<Option<EventId>> {
+    if held.contains_key(id.as_str()) {
+        return Ok(Some(id.clone()));
+    }
+    let versions: Vec<String> = db.read_sql(|c| {
+        c.prepare(
+            "WITH RECURSIVE v(id) AS (
+                 SELECT ?1 UNION SELECT o.id FROM observed o JOIN v ON o.supersedes = v.id)
+             SELECT id FROM v",
+        )?
+        .query_map([id.as_str()], |r| r.get(0))?
+        .collect()
+    })?;
+    Ok(versions
+        .into_iter()
+        .find(|v| held.contains_key(v.as_str()))
+        .map(EventId::new))
+}
+
 /// A promise's line, if it has one this week: kept this week, still owed to you, or
 /// still owed by you. Promises in "maybe", and those between two other people, have none.
 fn promise_line(
@@ -273,7 +302,28 @@ fn promise_line(
     if !mine && !i.to.is_you() {
         return Ok(None);
     }
+    // An ask made of you: you promised nothing, so it is theirs to quote, yours to answer.
+    let ask = mine && i.label.starts_with(ASKED_YOU);
     Ok(match i.state {
+        State::Done if ask && i.ended_at.is_some_and(in_week) => {
+            let when = i.ended_at.map(day).unwrap_or_default();
+            Some((
+                Part::Landed,
+                format!(
+                    "Landed: answered {} on \u{201c}{}\u{201d}, {when}",
+                    party(&i.to)?,
+                    i.what
+                ),
+            ))
+        }
+        State::Open if ask => Some((
+            Part::Next,
+            format!(
+                "Next: answer {} on \u{201c}{}\u{201d}, no date set",
+                party(&i.to)?,
+                i.what
+            ),
+        )),
         State::Done if i.ended_at.is_some_and(in_week) => {
             let with = if mine {
                 format!("for {}", party(&i.to)?)

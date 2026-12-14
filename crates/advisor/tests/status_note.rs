@@ -574,3 +574,105 @@ fn an_empty_week_drafts_a_note_that_says_nothing_happened() {
     assert!(note.groups.is_empty(), "{:#?}", note.groups);
     assert!(note.text.contains("Nothing landed"), "{}", note.text);
 }
+
+/// A later version of a stored message: its text edited, or the message deleted.
+fn newer(db: &Db, of: &str, id: &str, says: &str, deleted: bool) {
+    let old = observed(db)
+        .into_iter()
+        .find(|e| e.id.as_str() == of)
+        .unwrap();
+    let mut e = Event {
+        id: EventId::new(id),
+        supersedes: Some(old.id.clone()),
+        recorded_at: now(),
+        deleted,
+        ..old
+    };
+    e.fields
+        .insert("body_text".to_owned(), Value::Text(says.to_owned()));
+    db.append(LogId::Observed, now(), &[Row::Event(e)], None)
+        .unwrap();
+}
+
+/// Acceptance 3: a promise whose message was deleted has no record left, so no line;
+/// one whose message was edited cites the message as it is now.
+#[test]
+fn a_line_goes_with_its_deleted_record_and_follows_an_edited_one() {
+    let (db, world, _, _) = the_week("versions");
+    newer(&db, "m-cutover", "m-cutover-gone", "", true);
+    newer(
+        &db,
+        "m-notes",
+        "m-notes-edited",
+        "I'll send the review notes by Tuesday, promise.",
+        false,
+    );
+    let note = draft(&db, &world, status_note::LINES);
+    assert!(!note.text.contains("cutover"), "{}", note.text);
+    let all = lines(&note);
+    let next = all.iter().find(|l| l.1 == Part::Next).expect("the notes");
+    assert!(next.2.contains("send the review notes"), "{next:?}");
+    assert_eq!(next.3, ["m-notes-edited"]);
+}
+
+/// An ask made of you (issue 127) is what you answer next, in the asker's words and not
+/// as if you had promised it; once you answer, it landed.
+#[test]
+fn an_ask_made_of_you_reads_as_an_answer_you_owe() {
+    let (db, mut world, _, _) = the_week("asked");
+    let maya = world.entities.get_mut(&EntityId::new("maya")).unwrap();
+    maya.keys.insert("mail".into(), "maya".into());
+    let text = |s: &str| Value::Text(s.to_owned());
+    record(
+        &db,
+        "m-ask",
+        "message",
+        t("2026-03-19T11:00:00Z"),
+        &["maya"],
+        &[
+            ("thread_id", text("budget")),
+            ("body_text", text("Can you send the budget?")),
+            ("is_from_self", Value::Bool(false)),
+            ("sender_id", text("maya")),
+            ("recipients", text(r#"{"to":["you"]}"#)),
+        ],
+    );
+    let read = Advisor::new(&db, &world, Vec::new())
+        .unwrap()
+        .read_asks(None, now())
+        .unwrap();
+    assert_eq!(read.asks, 1, "{read:?}");
+
+    let says = |note: &StatusNote| -> Vec<String> {
+        lines(note)
+            .into_iter()
+            .filter(|l| l.3 == ["m-ask"])
+            .map(|l| l.2)
+            .collect()
+    };
+    let note = draft(&db, &world, status_note::LINES);
+    assert_eq!(
+        says(&note),
+        ["Next: answer maya on \u{201c}Can you send the budget?\u{201d}, no date set"]
+    );
+
+    record(
+        &db,
+        "m-answer",
+        "message",
+        t("2026-03-20T09:00:00Z"),
+        &["maya"],
+        &[
+            ("thread_id", text("budget")),
+            ("body_text", text("Here it is.")),
+            ("is_from_self", Value::Bool(true)),
+            ("recipients", text(r#"{"to":["maya"]}"#)),
+        ],
+    );
+    Commitments::open(&db).unwrap().read(None, now()).unwrap();
+    let note = draft(&db, &world, status_note::LINES);
+    assert_eq!(
+        says(&note),
+        ["Landed: answered maya on \u{201c}Can you send the budget?\u{201d}, Fri 20 Mar"]
+    );
+}
