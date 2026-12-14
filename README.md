@@ -16,13 +16,15 @@ Open this repository and enter **one command in your agent chat**.
 |---|---|
 | `/rehearsal` | `$rehearsal` |
 
-Your agent opens the app and asks where to start. Choose one Gmail, Outlook or Slack thread, share a file, or **try a sample**. You approve what gets imported.
+Your agent opens the app and starts with [your words in this chat](docs/import-and-extend.md#start-with-one-source). You can also choose a saved agent chat, a Gmail, Outlook or Slack thread, a file, or **a sample**. You approve what gets imported.
 
-The agent suggests one decision based on what it finds. [Trace the evidence](docs/media/demos/map.md), [compare choices](docs/media/demos/review.md) and [check the result](docs/media/demos/calibration.md). If another source could change the answer, the agent explains why and lets you skip it.
+Review the people, projects and links your agent drafts in **World**. [Open a card on the map](docs/media/demos/map.md) to see evidence, assumptions and what’s missing. Your agent suggests one [comparison](docs/media/demos/review.md) and explains when another source could help. Later, [check the result](docs/media/demos/calibration.md).
 
 ## Extend your world
 
-Use the same chat. Replace the example names and files with yours.
+**[Import and extend a world step by step](docs/import-and-extend.md)** · [Try it with sample data](docs/import-and-extend.md#add-a-second-station)
+
+Use the same chat. The agent can turn your notes into a world file and preview it for you.
 
 | Goal | Claude Code | Codex |
 |---|---|---|

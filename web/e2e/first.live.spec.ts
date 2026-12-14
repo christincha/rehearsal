@@ -231,6 +231,7 @@ test("the agent opens a personal folder without importing examples and leaves a 
     await firstScreen(page);
     await page.getByText("Start intake with an agent", { exact: true }).click({ timeout: 2500 });
     await checkAgentLinks(page, /first decision.*Ask before importing/);
+    await expect(page.getByLabel("Copy this request to your agent")).toHaveValue(/this chat.*user messages.*preview/i);
     await page.getByRole("link", { name: "Sources", exact: true }).click();
     await sourcesScreen(page);
     const home = panel(page,"sources","home");
@@ -1259,6 +1260,7 @@ test("one start offers a scoped conversation or sample without reading a connect
   await enter(page,up);
   const writes:string[]=[];
   page.on("request",req=>{if(req.method()==="POST")writes.push(new URL(req.url()).pathname);});
+  await expect(page.locator(".first-steps li").first()).toContainText(/this chat.*Gmail/i);
   for (const [label,kind] of [["Gmail","gmail"],["Slack","slack"],["Outlook","graph_mail"]]) {
     await page.getByRole("link",{name:label,exact:true}).click({timeout:3000});
     await expect(page.getByLabel("Source type")).toHaveValue(kind);
@@ -1289,5 +1291,34 @@ test("a first imported station suggests a real comparison without an automatic r
     await expect(page.locator(".cmp")).toContainText(/relay window/i,{timeout:120000});
     await expect(page.getByRole("radio")).toHaveCount(4);
     expect(runs).toEqual(["POST"]);
+  });
+});
+
+test("a reviewed chat excerpt suggests an estimate correction on the existing card", async ({ page }) => {
+  await withLauncher(page, "personal", async folder => {
+    const cli = (args: string[], input?: string) =>
+      execFileSync(BINARY, ["--data", folder, ...args], { cwd: ROOT, encoding: "utf8", input });
+    cli(["pack", "add", "integrations/examples/fieldsite"]);
+    cli(["intake", "import", "integrations/examples/fieldsite-world.json", "--apply", "--json"]);
+    const excerpt = [
+      { role: "assistant", text: "Cedar Ridge: 9 hours per upload" },
+      { role: "user", text: "Cedar Ridge: 7 hours per upload" },
+    ].map(row => JSON.stringify(row)).join("\n");
+    const preview = cli(["session", "--stdin"], excerpt);
+    const { source, records } = JSON.parse(preview);
+    expect(records.map((r: { body_text: string }) => r.body_text)).toEqual(["Cedar Ridge: 7 hours per upload"]);
+    await page.reload();
+    await expect(page.getByRole("region", { name: "What changed" })).toHaveCount(0);
+
+    // Stand in for approval of the exact preview, with no connector or agent process.
+    cli(["scope", "add", source]);
+    cli(["scope", "allow", source, "all"]);
+    expect(JSON.parse(cli(["ingest", "--stdin"], preview)).stored[0].outcome).toBe("added");
+    await page.reload();
+    await page.getByRole("region", { name: "What changed" }).getByRole("link", { name: "Cedar Ridge" }).click();
+    const card = page.getByRole("region", { name: "At a glance" });
+    await expect(card).toContainText("best 4");
+    await card.getByText("Review estimate", { exact: true }).click();
+    await expect(card.getByLabel("Best estimate")).toHaveValue("7");
   });
 });
