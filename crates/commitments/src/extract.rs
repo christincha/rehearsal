@@ -310,22 +310,28 @@ impl Commitments<'_> {
                 return Ok(done);
             }
             for record in batch {
-                let listed = self.db.read_sql(|c| listed(c, record.thread.as_deref()))?;
-                let outcome = match extractor.extract(&record, &listed) {
-                    Err(Failed::Stop(_)) => {
-                        done.stopped = true;
-                        return Ok(done);
-                    }
-                    Err(Failed::Skip(why)) => {
-                        done.failed += 1;
-                        format!("failed: {why}")
-                    }
-                    Ok(extraction) => {
-                        let applied = self.apply(&record, &extraction, people, now)?;
-                        done.items += applied.items.len();
-                        done.mentions += applied.mentions;
-                        done.moved += applied.moved;
-                        "read".to_owned()
+                // A coding-agent session is a work stream, not messages between people:
+                // it is not read for promises (issue 135).
+                let outcome = if crate::records::is_session(&record) {
+                    "skipped: a coding-agent session".to_owned()
+                } else {
+                    let listed = self.db.read_sql(|c| listed(c, record.thread.as_deref()))?;
+                    match extractor.extract(&record, &listed) {
+                        Err(Failed::Stop(_)) => {
+                            done.stopped = true;
+                            return Ok(done);
+                        }
+                        Err(Failed::Skip(why)) => {
+                            done.failed += 1;
+                            format!("failed: {why}")
+                        }
+                        Ok(extraction) => {
+                            let applied = self.apply(&record, &extraction, people, now)?;
+                            done.items += applied.items.len();
+                            done.mentions += applied.mentions;
+                            done.moved += applied.moved;
+                            "read".to_owned()
+                        }
                     }
                 };
                 done.records += 1;
