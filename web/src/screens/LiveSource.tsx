@@ -8,7 +8,7 @@ export const connectors = {
 };
 
 const containers: Record<string, [string, string]> = {
-  calendar: ["Calendar ID", "primary"], slack: ["Channel ID", ""], graph_mail: ["Folder ID", "inbox"],
+  calendar: ["Calendar ID", "primary"], slack: ["Channel ID, direct or mentions", ""], graph_mail: ["Folder ID", "inbox"],
   graph_calendar: ["Calendar ID", ""], teams: ["Chat ID", ""], whatsapp: ["Chat ID", ""],
   agent_sessions: ["Project folder", ""],
 };
@@ -96,7 +96,7 @@ export function LiveSource({ kind, close }: { kind: keyof typeof connectors; clo
       {kind === "handoff" && <span className="src">This form sets up Sync now through Claude Code. It needs the Rehearsal sync plugin and a signed-in connector. It uses your plan at most once per source every 30 minutes. For a one-time import with Claude Code or Codex, use the instructions above.</span>}
       {kind === "imessage" && <span className="src">Allow Full Disk Access on this Mac to read the local Messages database.</span>}
       {kind === "agent_sessions" && <span className="src">Enter the full path of one project folder. Rehearsal reads the Claude Code and Codex logs for it: what you typed and each turn’s closing message. Tool calls and their output are never read.</span>}
-      {kind === "slack" && <span className="src">Use your workspace’s internal app with channels, groups, im and mpim history scopes only.</span>}
+      {kind === "slack" && <span className="src">Use your workspace’s internal app with read scopes only: channels, groups, im and mpim history, im:read and search:read. Enter one channel ID, direct for your direct messages, or mentions for messages that mention you.</span>}
       {kind === "whatsapp" && <label className="check"><input type="checkbox" name="opt_in" required />I understand an unofficial bridge violates WhatsApp’s terms and may get my account banned.</label>}
       <div className="interview-fields">
         <label>Read access<select name="on" value={on} onChange={(e) => allow(e.target.value)}>

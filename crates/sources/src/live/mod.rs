@@ -50,7 +50,9 @@ impl Kind {
             Self::GraphMail => "offline_access Mail.Read",
             Self::GraphCalendar => "offline_access Calendars.Read",
             Self::Teams => "offline_access Chat.Read",
-            Self::Slack => "channels:history groups:history im:history mpim:history",
+            Self::Slack => {
+                "channels:history groups:history im:history mpim:history im:read search:read"
+            }
             _ => "",
         }
     }
@@ -221,6 +223,7 @@ impl<'a> Reader<'a> {
             body_text: body.into(),
             subject: None,
             is_from_self: sent,
+            channel_id: None,
             recipients: Recipients {
                 to: if sent { vec![] } else { vec![me.clone()] },
                 cc: vec![],
