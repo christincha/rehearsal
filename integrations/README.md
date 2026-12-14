@@ -63,6 +63,8 @@ For a scoped import, `intake list --json` returns pending draft IDs. On approval
 
 ## Bring your own world and method
 
+[Follow the import guide](../docs/import-and-extend.md) to turn a source into cards, add a connection to an existing world and test a new subject.
+
 > Use this project brief and playbook. Show me the people, constraints and links you found. Preview the model before saving it. Explain what we can simulate and what is missing.
 
 The agent can prepare a [world file](examples/fieldsite-world.json) from the approved material and preview the import. Review assumptions together. A [guide](examples/fieldsite-guide.txt) stays in **World → Methods** for review. A compatible pack supplies the executable rules. [Try all three in the Cedar Ridge demo](../docs/custom-scenario.md).
