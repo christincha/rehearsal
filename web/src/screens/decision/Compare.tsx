@@ -26,6 +26,7 @@ import {
   useRemote,
 } from "./shared";
 import { MoneyPaths, type Money } from "./Money";
+import { RunMatrix } from "./StoryScene";
 
 export type Paths = { groups: { steps: string[]; runs: number; share: number; lead: number }[]; why?: string };
 type Shares = Record<string, number>;
@@ -570,10 +571,17 @@ export function LiveCompare({ id }: { id: string }) {
             <div className="three">
               <Section id="compare.split" title="Why the runs split">
                 {!shown && <p>{v.withheld ?? "Waiting for runs."}</p>}
+                {shown?.choices.some(c => c.paths.groups.length) && (
+                  <p className="src">One square per completed simulation. Blue marks the outcome before adjustment.</p>
+                )}
                 <ul className="learn">
                   {shown?.choices.map((c) => (
                     <li key={c.choice}>
                       <b>{sentence(name(c.choice))}</b>
+                      <RunMatrix key={v.job} paths={c.paths} outcome={shown.lead.outcome !== "yes"
+                        ? sentence(pretty(shown.lead.outcome))
+                        : shown.lead.question === "fieldsite/arrived-v1" ? "On time"
+                        : shown.lead.question === "people/replies_within-v1" ? "Reply in time" : "Yes"}/>
                       <span>
                         {c.paths.why
                           ? pathSummary(c.paths.why)

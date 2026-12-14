@@ -99,3 +99,25 @@
   --grid: #322c36;
   --axis: #4a424f;
 }
+
+/* The pixel scenes keep the same sky and signal colours in both themes. */
+.story-scene {
+  --story-night: #19234b;
+  --story-type: #fff;
+  --story-shade: #091026;
+  --story-star: #ffe8ad;
+  --story-trail: #ffe9b2;
+  --story-veil: #12112dca;
+  --story-rim: #b1c4ff5c;
+  --story-depth: #1819344a;
+  --story-empty: #d1d0e2;
+  --story-outline: #15132d;
+  --story-packet: #8bffeb;
+  --story-envelope: #ffdf86;
+  --story-fold: #291838;
+}
+[data-sample="0"], .reply-spread .share:nth-child(1) { --signal: #fa8981; --c: #ce5556; }
+[data-sample="1"], .reply-spread .share:nth-child(2) { --signal: #ffc46b; --c: #bb7926; }
+[data-sample="2"], .reply-spread .share:nth-child(3) { --signal: #d5b1ff; --c: #9762d1; }
+[data-sample="3"], .reply-spread .share:nth-child(4) { --signal: #7dc8ff; --c: #3e85d4; }
+[data-sample="4"], .reply-spread .share:nth-child(5) { --signal: #68ebc6; --c: #15997c; }

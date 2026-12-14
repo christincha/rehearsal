@@ -354,6 +354,8 @@ test("the agent demo opens a private, isolated decision, practises a draft and r
     const personal = page.getByRole("region",{name:"For you"});
     await expect(personal).toContainText("1 choice");
     await expect(personal).toContainText("1 move");
+    // A request from the imported thread can now take priority in Auto.
+    await personal.getByLabel("My priority").selectOption("review");
     await expect(personal).toContainText("You chose");
     await capture("tour-personal", ".personal");
     await expect(personal).toContainText(/send them the message now/i);
@@ -1220,6 +1222,8 @@ test("slash commands navigate locally and never intercept a draft or run a shell
     await expect(page.getByRole("searchbox")).toHaveValue("Maya/");
     await expect(dialog).not.toBeVisible();
     await page.getByRole("button",{name:"Commands",exact:true}).click();
+    await input.fill("/ch");
+    await expect(dialog.getByRole("button",{name:/^\/chat/})).toBeVisible({timeout:2500});
     await input.fill("/unknown");
     await input.press("Enter");
     await expect(dialog).toContainText("No matching command");

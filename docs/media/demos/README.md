@@ -8,10 +8,12 @@
 | [See how one assumption changes the result](thinking.md) | 0:25 |
 | [Trace Maya’s request back to the message](map.md) | 0:35 |
 | [Compare asking now, asking first and waiting](review.md) | 0:39 |
+| [Practise a live chat and try a follow-up](chat.md) | 0:20 |
 | [Choose your priority and inspect your own activity](personal.md) | 0:48 |
 | [See a changed deadline arrive in Today](watch.md) | 0:28 |
 | [Correct an estimate from a supplier message](supplier.md) | 0:25 |
 | [Connect a station, a guide and a simulation](field.md) | 0:33 |
+| [Follow one upload across the mountains](relay.md) | 0:20 |
 | [Replay an upload with new evidence](feedback.md) | 0:37 |
 | [Weigh two conflicting sources](hypothesis.md) | 0:36 |
 | [Turn a policy into reviewable guidance](policy.md) | 0:47 |

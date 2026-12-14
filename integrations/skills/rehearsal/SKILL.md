@@ -31,6 +31,7 @@ Claude Code invokes this project skill with `/rehearsal`. Codex invokes it with 
 | `intake <source>` | Use the approved file or conversation. Extract supported entities, links and one checkable question. Follow the connector guide. |
 | `kind <type>`, `entity <name> as <type>`, `link <from> to <to>` | Reuse confirmed IDs. Infer the interview answers from approved context. Draft the requested change for review. Ask for a missing fact only when it blocks the draft. A link requires two confirmed cards. |
 | `context <subject>` | Resolve the name in the current world. Open the card and trace one claim to evidence. Respect a local-only link. |
+| `chat <person>`, `rehearse <person>` | Open a [private rehearsal](../../README.md#practise-a-conversation) with the confirmed person. Keep follow-ups in the same conversation. |
 | `hypothesis <claim or question>` | Identify an observable test, strongest alternative, supporting and conflicting sources. Preview a hypothesis card and links. Follow the public decision guide. |
 | `method <file>` | Draft guidance from an approved passage. Show how it could map to an executable model. |
 | `simulate <question>` | Resolve the subject, choices and outcome. Use the comparison instructions below. If no rule can answer it, identify the missing behavior. |
@@ -119,6 +120,12 @@ For “model me” or “what should I do next?”, use **Today → For you**. S
 4. Use `intake list --json` to get a draft ID. Once approved, run `intake confirm "$draft" --json`. The returned `entity` is the exact ID for `--about`. Keep it for later calls. Names, email addresses and draft IDs can all differ from it. Use `context` for one entity at a time. For a new comparison, use `recommend "$question" --about "$entity" --json`. For specific supported choices use `simulate "$entity" "$choice1" "$choice2" --json`. Use actual IDs from the app. If the job is still running, reuse the same job ID. Poll unfinished jobs with `simulate --job "$job" --json`. If MCP is already connected to the same folder, the corresponding tools are `list_situations`, `simulate`, `job_status` and `get_run`. No registration is required for CLI use.
 5. Lead with the simulator’s verdict. If a recommendation is held back, say so first. Never present a tie as one option winning. Label any practical advice separately and cite its evidence. Show the outcome, horizon, shares of simulated runs and uncertainty in a short comparison. Show **World → Knowledge map → Walk through** and link back to the card and runs. Use `/world?focus=<entity-id>` in the signed-in browser. Never include the token. Offer to correct a statement or compare a different choice. Explain ties or withheld recommendations. If there is no shared outcome, say what is missing. A graph edge alone cannot simulate an effect.
 6. Use `rehearse` for practice and `ledger --json` for recorded outcomes. Only record a choice or an answer on the user's instruction. Never send drafts or act on a simulated result.
+
+## Practise a conversation
+
+Resolve a confirmed person in the selected folder. If ambiguous, ask which card. Open **Rehearse** from that card or use `/chat <id>` in the signed-in app. Use **Ask about** for past evidence. Preserve a local-only restriction and keep drafts, records and private URLs out of external links.
+
+For an explicitly requested terminal rehearsal use `rehearse <person-id> --json` and the returned rehearsal ID with `rehearse --continue <id> <draft> --json`. Pass drafts as literal arguments. If the terminal returns only a local link, keep the conversation in the browser. Label released replies as simulated. With a closed fidelity check, offer wording notes and permitted timing only. Never improvise the person's reply, claim an answer arrived, enable a model or send a message.
 
 
 ## Intake input order

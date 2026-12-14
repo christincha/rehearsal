@@ -110,6 +110,15 @@ test("field demo connects a relay to a station and applies a reviewed method onl
     await expect(page.getByRole("button", { name: "I’m taking this" })).toBeEnabled({ timeout: 120_000 });
     await pauseForVideo();
     await expect(page.getByRole("radio")).toHaveCount(4);
+    const matrix = page.locator('[data-panel="compare.split"] .run-matrix');
+    await expect(matrix).toHaveCount(4);
+    for (const row of await matrix.all()) {
+      const count = await row.locator("[data-result]").count();
+      expect(count).toBeGreaterThanOrEqual(40);
+      expect(count).toBeLessThanOrEqual(200);
+      const hits = await row.locator('[data-result="hit"]').count();
+      await expect(row).toHaveAccessibleName(new RegExp(hits + " of " + count + " completed runs"));
+    }
     await page.getByRole("radio", { name: /Start the survey upload now/ }).check();
     await expect(page.getByText("Guidance used")).toHaveCount(0);
     await page.getByRole("radio", { name: /Ask for a signal check/ }).check();
@@ -121,6 +130,11 @@ test("field demo connects a relay to a station and applies a reviewed method onl
     await page.getByRole("link", { name: "Open the runs" }).click();
     const paths = page.locator('[data-panel="runs.tree"]');
     await expect(paths).toContainText(/ask for a signal check/i);
+    const scene = page.locator('[data-panel="runs.run"] .story-scene');
+    await expect(scene).toHaveAttribute("data-place", "field");
+    const events = page.locator('[data-panel="runs.run"] [data-state-line]');
+    const received = (await events.allTextContents()).some(line => /received/i.test(line));
+    await expect(scene).toHaveAttribute("data-phase", received ? "arrived" : "outbound");
     // A live sample can be a whole percentage. Measure a decimal in the same grid.
     await page.evaluate(() => document.fonts.ready);
     const lines = await paths.locator(".share").first().evaluate(row => {

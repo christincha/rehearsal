@@ -11,6 +11,7 @@ const commands = [
   ["sources", "Choose a source or file", "/sources"],
   ["world", "Explore the knowledge map", "/world"],
   ["context", "Find a subject or enter its ID", "/world"],
+  ["chat", "Practise privately with a person · /chat maya", "/world"],
   ["compare", "Describe a decision", "/today?describe"],
   ["methods", "Review a guide or rule", "/world?methods=1"],
   ["ledger", "Check past outcomes", "/ledger"],
@@ -21,7 +22,7 @@ const commands = [
   ["hypothesis", "Draft a testable claim", "/world?add=hypothesis"],
 ] as const;
 
-const aliases = new Map([["map","world"],["intake","sources"],["simulate","compare"],["rehearsal","agent"],["help",""]]);
+const aliases = new Map([["map","world"],["intake","sources"],["simulate","compare"],["rehearse","chat"],["rehearsal","agent"],["help",""]]);
 
 export function Commands() {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -48,7 +49,7 @@ export function Commands() {
   const [raw, id, extra] = query.trim().replace(/^\//, "").split(/\s+/);
   const verb = aliases.get(raw.toLowerCase()) ?? raw.toLowerCase();
   const choices = commands.filter(([name]) => !extra && (id
-    ? name === "context" && verb === name && /^[\w-]+$/.test(id)
+    ? (name === "context" || name === "chat") && verb === name && /^[\w-]+$/.test(id)
     : name.startsWith(verb)));
   function select([name, , href]: typeof commands[number]) {
     if (name === "agent") {
@@ -57,6 +58,7 @@ export function Commands() {
       return;
     }
     dialog.current?.close();
+    if (name === "chat" && id) return navigate("/chat/" + encodeURIComponent(id));
     navigate(name === "context" && id ? "/world?focus=" + encodeURIComponent(id) : href);
   }
   return (
@@ -87,7 +89,7 @@ export function Commands() {
             }
           }}>
             {choices.map(row => <button type="button" key={row[0]} onClick={() => select(row)}>
-              <code>/{row[0]}</code><span>{row[1]}</span>
+              <code>/{row[0]}</code><span>{row[0] === "chat" && id ? "Practise privately with " + id : row[1]}</span>
             </button>)}
             {choices.length === 0 && <p role="status">No matching command. Try /world or /context followed by an entity ID.</p>}
           </div>

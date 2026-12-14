@@ -16,6 +16,7 @@ Ask **“Start the calibration demo”** to open the [three-month reply example]
 |---|---|
 | No action, `setup` or `start` | Your own local folder and a guided first decision |
 | `session` or `session chat.jsonl` | Preview relevant user messages here or in one selected local session |
+| `chat Maya` | Open private message or email practice for Maya |
 | `demo` or `map` | A first decision or the evidence behind it |
 | `case` | A hypothesis with conflicting sources |
 | `field` | A custom world and a comparison of four actions |
@@ -28,6 +29,7 @@ Ask **“Start the calibration demo”** to open the [three-month reply example]
 **In the app**, press `/` outside a text field or tap the slash beside Rehearsal. Type a command and press Enter, or choose it from the menu. Escape closes the menu.
 
 - Navigate with `/today`, `/world`, `/context maya`, `/methods` and `/ledger`. Use the exact entity ID after `/context`.
+- [Practise a private conversation](#practise-a-conversation) with `/chat maya`. Replace `maya` with the person’s ID.
 - Start a review with `/sources`, `/kind`, `/entity`, `/person`, `/link` or `/hypothesis`. A link needs two confirmed entities.
 - `/compare` opens a decision form. `/agent` prepares a request for you to send. Browser shortcuts never execute shell commands.
 
@@ -75,6 +77,17 @@ The agent can prepare a [world file](examples/fieldsite-world.json) from the app
 In the demo, ask **“Compare sending Maya the request now with asking her first. Show me the reply window and uncertainty. Leave the decision open.”** The agent can run the [CLI commands](../docs/tour.html#commands) directly. Rehearsal runs the simulations locally.
 
 An existing MCP client can instead start `rehearsal --data "$folder" mcp` over standard input and output. Use `simulate` to start a comparison, `job_status` to check completion and `get_run` to read the result. A session restricted to source handoff exposes only `get_scope` and `ingest_records`. The standalone plugin and the signed release are described [below](#the-plugin-and-the-codex-skills).
+
+## Practise a conversation
+
+Use `/rehearsal chat Maya` in Claude Code or `$rehearsal chat Maya` in Codex. In the app, choose **Rehearse** on a person’s card or type `/chat maya` with their ID.
+
+- **Message** uses Enter to practise and Shift+Enter for a new line. **Email** keeps Enter for paragraphs. Choose **Practise draft** when ready.
+- With an [eligible local model](../docs/local-model.md#what-the-check-measures), the first simulated reply appears while the remaining samples run. Type your follow-up right away. Each turn uses the card and earlier eligible turns in this conversation.
+- [Watch the lights above the river](../docs/media/demos/chat.md). When the 20 samples finish, match each light to its color in **Possible replies**. Check how often the first reply’s stance came up before relying on it.
+- In **draft practice**, you get wording notes and available timing estimates. **Ask about** looks up past records with citations in either mode. Nothing is sent.
+
+For terminal use, `rehearsal rehearse maya --json` starts a conversation. Continue with `rehearsal rehearse --continue <rehearsal-id> "Can we move the review?" --json`. Terminal results wait for the full turn. A local-only person opens in the browser.
 
 ## Use a local agent session
 
