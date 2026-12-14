@@ -4,7 +4,9 @@
 
 Ask Ann for two more weeks. When the first simulated reply keeps Friday on the table, try Monday. Watch how the next turn uses that exchange.
 
-[![Two private practice turns with Ann. The first simulated reply appears while the other samples run.](chat.webp)](chat.mp4?raw=1)
+[![Two pixel characters take turns by the river. An envelope marks the first simulated reply, then 20 lights show the range of responses.](chat.webp)](chat.mp4?raw=1)
+
+The character in headphones represents you. The character with the yellow scarf represents the model. In draft-only practice, you’ll see just your character.
 
 Each light above the river represents one sample. Its color matches a bar in **Possible replies**. In the first round, six replies lean toward yes with a condition, like the one shown. Nine push back.
 

@@ -9,6 +9,12 @@ test("rehearsal explains the reliability check in everyday language", () => {
   expect(fidelityReason("passed the fidelity test under the set-up in effect")).toMatch(/passed.*check/i);
 });
 
+test("a finished comparison without a recommendation never says it is waiting for runs", () => {
+  const message = (complete: boolean) => renderToStaticMarkup(<Pick choices={[]} complete={complete} />);
+  expect(message(false)).toContain("Waiting for simulation results");
+  expect(message(true)).toContain("No recommendation");
+});
+
 test("a missing track record and a close result give different explanations", () => {
   const explanation = (why: string) => renderToStaticMarkup(<Pick verdict={{ shown: "held_back", why }} choices={[]} />);
   expect(explanation("no scored record under this set-up yet")).toContain("no past results");

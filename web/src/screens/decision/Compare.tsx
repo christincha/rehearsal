@@ -391,7 +391,7 @@ export function LiveCompare({ id }: { id: string }) {
               {shown && <Outcomes v={v} />}
               <div className="panel-b comparison-summary">
                 <div>
-                  {v.withheld ?? <Pick verdict={v.verdict} choices={v.choices} />}
+                  {v.withheld ?? <Pick verdict={v.verdict} choices={v.choices} complete={p?.state === "done"} />}
                   {v.note && <p>{v.note}</p>}
                   <GoalPicker
                     key={v.job}

@@ -226,8 +226,8 @@ export function simulationNote(why: string) {
     : why;
 }
 
-export function Pick({ verdict, choices }: { verdict?: Verdict; choices: Choice[] }) {
-  if (!verdict) return <span>Waiting for simulation results.</span>;
+export function Pick({ verdict, choices, complete }: { verdict?: Verdict; choices: Choice[]; complete?: boolean }) {
+  if (!verdict) return <span>{complete ? "No recommendation. Review the outcomes for each choice." : "Waiting for simulation results."}</span>;
   const picked = choices.find((c) => c.choice === verdict.choice);
   const reason =
     verdict.why === "no scored record under this set-up yet"

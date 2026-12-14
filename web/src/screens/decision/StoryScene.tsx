@@ -6,6 +6,16 @@ type Phase = "practice" | "ready" | "outbound" | "reply" | "spread" | "arrived" 
 type Spread = { samples: number; failed: number; spread: { count: number; means: string }[] };
 const timing = (start: number) => ({ "--start": start + "ms" } as CSSProperties);
 
+// Each sheet holds four 64px poses in each direction. Only the speaker moves
+// through the gesture. The labels identify roles, never a person's likeness.
+function Actor({ role, acting }: { role: "you" | "model" | "operator"; acting: boolean }) {
+  return (
+    <span className="story-actor" data-actor={role} data-acting={acting} aria-hidden="true">
+      <img src={`/pixel/${role}.png`} alt="" width="256" height="128" />
+    </span>
+  );
+}
+
 // The pictures are fictional scenery. No name, draft, model output or record
 // leaves the browser to generate them. Only the visible turn drives the scene.
 export function StoryScene({ phase, title, field = false, result }: {
@@ -17,7 +27,15 @@ export function StoryScene({ phase, title, field = false, result }: {
   return (
     <div className="story-scene" data-place={field ? "field" : "city"} data-phase={phase}
       role="img" aria-label={[title, ...(groups ?? []), result?.failed ? result.failed + " failed" : ""].filter(Boolean).join(". ")}>
-      <img src={field ? "/pixel/field-relay.png" : "/pixel/river-chat.png"} alt="" />
+      <img className="story-backdrop" src={field ? "/pixel/field-relay.png" : "/pixel/river-chat.png"} alt="" />
+      {field ? (
+        <Actor role="operator" acting={phase === "outbound"} />
+      ) : (
+        <>
+          {phase !== "practice" && <Actor role="model" acting={phase === "reply"} />}
+          <Actor role="you" acting={phase === "outbound"} />
+        </>
+      )}
       <svg aria-hidden="true" viewBox="0 0 600 200" preserveAspectRatio="none">
         {[[151,65],[194,27],[405,34],[437,76],[370,64]].map(([x,y], i) => (
           <path key={i} className="story-star" style={timing(i * 255)} d={`M${x} ${y} h2 v-2 h2 v2 h2 v2 h-2 v2 h-2 v-2 h-2Z`} />
@@ -28,16 +46,20 @@ export function StoryScene({ phase, title, field = false, result }: {
             <g className="story-packet">
               <rect x="-15" y="-11" width="30" height="22" rx="2" fill="var(--story-outline)"/>
               <path d="M-12 -8H12V8H-12Z" fill={field ? "var(--story-packet)" : "var(--story-envelope)"}/>
-              <path d="M-12 -7L0 2 12 -7" stroke="var(--story-fold)" strokeWidth="2" fill="none"/>
+              {field ? (
+                <path fill="var(--story-fold)" d="M-8 1h4v4h-4zM-2 -2h4v7h-4zM4 -5h4V5H4z"/>
+              ) : (
+                <path d="M-12 -7L0 2 12 -7" stroke="var(--story-fold)" strokeWidth="2" fill="none"/>
+              )}
             </g>
           </g>
         )}
       </svg>
       <div className="story-title">{title}</div>
-      {phase !== "practice" && <div className="story-ends" aria-hidden="true">
-        <span>{field ? "Station" : "Model"}</span>
+      <div className="story-ends" aria-hidden="true">
+        <span>{field ? "Station" : phase === "practice" ? "" : "Model"}</span>
         <span>{field ? "Relay" : "You"}</span>
-      </div>}
+      </div>
       {result && (
         <div className="reply-lights" aria-hidden="true">
           {cells.map((group,i) => <i key={i} data-sample={group} style={timing(i * 42)}/>)}

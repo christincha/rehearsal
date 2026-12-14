@@ -108,6 +108,7 @@ test("field demo connects a relay to a station and applies a reviewed method onl
     await page.getByRole("article").getByRole("link", { name: "Compare choices" }).click();
     await expect(page.locator(".cmp")).toContainText("80% interval", { timeout: 120_000 });
     await expect(page.getByRole("button", { name: "I’m taking this" })).toBeEnabled({ timeout: 120_000 });
+    await expect(page.locator('[data-panel="compare.outcomes"]')).not.toContainText("Waiting for simulation results.");
     await pauseForVideo();
     await expect(page.getByRole("radio")).toHaveCount(4);
     const matrix = page.locator('[data-panel="compare.split"] .run-matrix');
@@ -132,6 +133,8 @@ test("field demo connects a relay to a station and applies a reviewed method onl
     await expect(paths).toContainText(/ask for a signal check/i);
     const scene = page.locator('[data-panel="runs.run"] .story-scene');
     await expect(scene).toHaveAttribute("data-place", "field");
+    await expect(scene.locator("[data-actor]")).toHaveAttribute("data-actor", "operator", {timeout:3000});
+    await expect(scene.locator("[data-actor] img")).toHaveJSProperty("naturalWidth", 256);
     const events = page.locator('[data-panel="runs.run"] [data-state-line]');
     const received = (await events.allTextContents()).some(line => /received/i.test(line));
     await expect(scene).toHaveAttribute("data-phase", received ? "arrived" : "outbound");

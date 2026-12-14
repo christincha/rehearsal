@@ -11,6 +11,14 @@ Vite bundles scripts, styles and fonts into `dist/`. [The server build](../crate
 
 On a new folder, **Today → Add a person** opens a person interview in **World**. Save and confirm the draft to return to the situation form. Choose a subject, try an editable example and select **Add situation** to submit it. A held-back recommendation still lets you compare and practise. In **Sources**, the export picker uses the sender addresses you enter. Dropping or pasting into the Inbox shows a receipt. **Ledger → Export CSV** covers Ledger rows. [Full export and erasure](https://github.com/windoliver/rehearsal/issues/34) are separate.
 
+### Pixel characters
+
+The [chat](../docs/media/demos/chat.md) and [field](../docs/media/demos/relay.md) scenes use three fictional characters. The artwork stays in [public/pixel](public/pixel/). Changing a model or importing a person's records never generates a portrait.
+
+The characters were drawn on a 64 × 64 pixel grid using the [CC0 conversation pose guide](https://github.com/cayden970207/nb3-pixel-character-craft/blob/8cacabad295844f3895642c331fbdcb8c5fbe552/mannequins/actions/uni_chat_skeleton.png) from **nb3-pixel-character-craft**. Its [sheet assembler](https://github.com/cayden970207/nb3-pixel-character-craft/blob/8cacabad295844f3895642c331fbdcb8c5fbe552/tools/assemble_sheet.py) mirrored and checked the frames with `studio_64` and `action2`. The tool is only needed to make new sheets.
+
+Each PNG contains four right-facing poses across the top and their left-facing counterparts below. Keep the feet on row 58. [StoryScene](src/screens/decision/StoryScene.tsx) selects the active role. [The animation](src/styles/story-scene.css) plays each gesture twice and holds the first pose when reduced motion is enabled.
+
 ### First-use design and checks
 
 | Design decision | Reason | Check |

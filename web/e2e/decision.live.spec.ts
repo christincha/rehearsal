@@ -258,9 +258,11 @@ test("Today to Compare, a simulation, a taken choice and its Ledger entry", asyn
   await page.getByLabel("Through step").selectOption("2");
   await button(page, "Replay run").click({ timeout: 4000 });
   await expect(scene).toHaveAttribute("data-phase", "outbound");
+  await expect(scene.locator("[data-acting=true]")).toHaveAttribute("data-actor", "you", {timeout: 1500});
   expect(await page.getByLabel("Through step").inputValue()).toBe("2");
   await button(page, "Skip to result").click({ timeout: 2500 });
   await expect(scene).toHaveAttribute("data-phase", "reply");
+  await expect(scene.locator("[data-acting=true]")).toHaveAttribute("data-actor", "model");
   await button(page, "Previous step").click();
   await expect(scene).toHaveAttribute("data-phase", "outbound");
   await button(page, "Next step").click();
@@ -449,6 +451,14 @@ test("live chat shows one checked response before all samples finish and carries
     await expect(page.locator(".msg:not(.me)")).toContainText("Friday");
     first = await page.locator(".msg:not(.me) p").innerText();
     await expect(page.locator(".story-scene")).toHaveAttribute("data-phase", "reply");
+    await expect(page.locator(".story-scene [data-acting=true]")).toHaveAttribute("data-actor", "model", {timeout: 3000});
+    const actors = page.locator(".story-scene [data-actor] img");
+    await expect(actors).toHaveCount(2);
+    for (const sheet of await actors.all()) {
+      await expect(sheet).toHaveJSProperty("naturalWidth", 256);
+      await expect(sheet).toHaveJSProperty("naturalHeight", 128);
+      await expect(sheet).toHaveCSS("image-rendering", "pixelated");
+    }
     await expect(page.locator(".story-scene [data-sample]")).toHaveCount(0);
     await expect(page.getByRole("status").filter({ hasText: /checking.*samples/i })).toBeVisible();
     await expect(page.locator(".dist")).toHaveCount(0);
@@ -466,6 +476,7 @@ test("live chat shows one checked response before all samples finish and carries
   await expect(page.locator(".msg:not(.me)")).toHaveCount(1);
   await expect(page.locator(".msg:not(.me) p")).toHaveText(first);
   await expect(page.locator(".story-scene [data-sample]")).toHaveCount(20);
+  await expect(page.locator(".story-scene [data-acting=true]")).toHaveCount(0);
   for (const [i, bar] of (await page.locator(".dist .share").all()).entries()) {
     const count = Number((await bar.getAttribute("aria-label"))!.match(/(\d+) of 20 samples/)![1]);
     await expect(page.locator(`.story-scene [data-sample="${i}"]`)).toHaveCount(count);
@@ -505,6 +516,8 @@ test("a live preview disappears when the active model changes mid-turn", async (
     expect(await change("B")).toBe(1);
     await closed(page);
     await expect(page.locator(".story-scene")).toHaveAttribute("data-phase", "practice");
+    await expect(page.locator(".story-scene [data-actor]")).toHaveCount(1);
+    await expect(page.locator(".story-scene [data-actor]")).toHaveAttribute("data-actor", "you");
     await expect(page.locator(".story-scene [data-sample]")).toHaveCount(0);
   } finally {
     await change("resume");
