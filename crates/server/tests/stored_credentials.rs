@@ -58,6 +58,7 @@ fn line() -> Event {
             subject: None,
             body_text: format!("Kite login password: {SECRET} (change it after Saturday)"),
             is_from_self: false,
+            channel_id: None,
         }),
     };
     let mut e = envelope::envelope(
