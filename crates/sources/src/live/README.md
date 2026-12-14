@@ -23,6 +23,7 @@ URLs in plaintext. Keep that folder and its backups private.
 | Slack | A user token from your workspace's internal app with only `channels:history`, `groups:history`, `im:history` and `mpim:history`. Enter your user ID and one channel ID. |
 | iMessage | On macOS give Rehearsal Full Disk Access. The reader opens `~/Library/Messages/chat.db` read-only and imports rows with a text body. It skips attachment-only and attributed-body-only rows. |
 | SimpleFIN | A read-only access URL from SimpleFIN Bridge. The first request covers 60 days. Subsequent reads are at least an hour apart after a successful sync. |
+| Coding-agent sessions | The full path of one project folder. The reader looks for the Claude Code logs under `~/.claude/projects` and the Codex logs under `~/.codex/sessions` for that folder and the folders inside it. It keeps what you typed and each turn's closing message, with credentials masked. Tool calls and their output are not imported. A session whose last turn asks you to decide or approve raises a check-in after an hour. It is a work source, so it starts off. |
 | MCP | The Streamable HTTP endpoint and optional bearer token of a trusted server. Select one of the listed tools. It must accept empty arguments and advertise read-only access. Results become untrusted documents. |
 
 Gmail starts with up to 50 messages. Later polls check for new changes
