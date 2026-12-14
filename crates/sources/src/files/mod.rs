@@ -18,7 +18,6 @@ use sha2::{Digest, Sha256};
 pub mod audio;
 pub mod decimal;
 pub mod envelope;
-pub mod mask;
 pub mod session;
 pub mod sniff;
 pub mod table;

@@ -2,7 +2,8 @@
 //! turn's closing message, never a tool call or its output (1). The sessions source reads
 //! only the project folders you chose (2). A closing message that asks you to decide or
 //! approve carries the question (3), and your answer to it is marked as a decision (4).
-//! Credentials are masked (5). Every transcript here is invented (6).
+//! Ingest masks credentials (5): the server's session tests check it. Every transcript
+//! here is invented (6).
 
 mod support;
 
@@ -12,7 +13,6 @@ use std::time::{Duration, SystemTime};
 
 use kernel::api::{Cursor, Source};
 use kernel::nouns::{Event, SourceId, Time, Value};
-use sources::files::mask::{MARKER, mask};
 use sources::files::{FileSource, Format, Options};
 use sources::live::{Config, Http, Kind, Reader};
 use support::*;
@@ -92,7 +92,7 @@ fn a_claude_code_transcript_gives_what_you_typed_and_each_turns_closing_message(
             ),
             (
                 true,
-                format!("Add a signup form. The test key is {MARKER} if you need it.")
+                "Add a signup form. The test key is sk-ant-api03-INVENTEDinventedINVENTED0000000000 if you need it.".into()
             ),
             (false, FORM.into()),
             (true, "Use the mail list.".into()),
@@ -160,9 +160,7 @@ fn a_codex_rollout_gives_what_you_typed_and_each_turns_closing_message() {
             ),
             (
                 true,
-                format!(
-                    "Yes, change cart.rs. The staging header is Authorization: Bearer {MARKER}"
-                )
+                "Yes, change cart.rs. The staging header is Authorization: Bearer eyJinvented.payload.signature0000".into()
             ),
             (
                 false,
@@ -177,7 +175,6 @@ fn a_codex_rollout_gives_what_you_typed_and_each_turns_closing_message() {
         "environment_context",
         "cargo test",
         "FAILED",
-        "eyJinvented",
     ] {
         assert!(!all.contains(never), "{never:?} was imported");
     }
@@ -304,54 +301,6 @@ fn what_you_typed_after_a_question_is_marked_as_your_decision() {
     let codex = read("codex");
     let decided: Vec<bool> = codex.iter().map(decision).collect();
     assert_eq!(decided, vec![false, false, true, false]);
-}
-
-// ---------------------------------------------------------------------------
-// 5. Credentials are masked
-
-#[test]
-fn credentials_in_text_are_masked_and_masking_twice_changes_nothing() {
-    let cases = [
-        (
-            "key sk-ant-api03-abcDEF1234567890abcdef here",
-            format!("key {MARKER} here"),
-        ),
-        (
-            "token ghp_aBcDeFgHiJkLmNoPqRsT01 now",
-            format!("token {MARKER} now"),
-        ),
-        ("slack xoxb-0000-invented-token", format!("slack {MARKER}")),
-        ("password: hunter2-invented", format!("password: {MARKER}")),
-        (
-            "DB_PASSWORD=\"s3cret-invented\"",
-            format!("DB_PASSWORD=\"{MARKER}\""),
-        ),
-        (
-            "-----BEGIN OPENSSH PRIVATE KEY-----\nAAAAinvented\n-----END OPENSSH PRIVATE KEY-----\nafter",
-            format!("{MARKER}\nafter"),
-        ),
-        (
-            "Authorization: Bearer abc.def-ghi_000",
-            format!("Authorization: Bearer {MARKER}"),
-        ),
-        (
-            "postgres://app:invented-pw@db.example.test:5432/shop",
-            format!("postgres://app:{MARKER}@db.example.test:5432/shop"),
-        ),
-    ];
-    for (input, expected) in &cases {
-        let once = mask(input);
-        assert_eq!(&once, expected, "{input}");
-        assert_eq!(mask(&once), once, "masking {input} twice");
-    }
-    for plain in [
-        "The password field is on the left.",
-        "Ask Maya for the key to the shed.",
-        "https://example.test/path?q=1",
-        "Use a bearer of good news.",
-    ] {
-        assert_eq!(mask(plain), plain);
-    }
 }
 
 // ---------------------------------------------------------------------------

@@ -1,7 +1,8 @@
 //! Coding-agent sessions as a source (issue 135, sentences 1 and 2), over real HTTP on a
 //! server started in this process. You choose the project folder a source reads. It is a
 //! work source, so it starts off and stores nothing until you turn it on. A single
-//! transcript can also be added as a file. Every transcript is invented.
+//! transcript can also be added as a file. Either way, ingest masks the credentials in
+//! what is kept (sentence 5, #129). Every transcript is invented.
 
 mod support;
 
@@ -127,6 +128,27 @@ fn a_sessions_source_starts_off_and_then_reads_only_the_project_folder_you_chose
         })
         .unwrap();
     assert_eq!(projects, vec![KITE.to_owned(), format!("{KITE}/shop")]);
+    let kept = texts(&root);
+    assert!(
+        !kept.contains("sk-ant-api03"),
+        "the key you typed is masked"
+    );
+    assert!(kept.contains(ingest::credentials::MARKER));
+}
+
+/// Every text field of every stored record, one line each.
+fn texts(root: &Path) -> String {
+    let db = store::Db::open(root).unwrap();
+    let rows: Vec<String> = db
+        .read_sql(|c| {
+            let mut q = c.prepare(
+                "SELECT j.value FROM observed o, json_each(o.fields) j WHERE j.type = 'text'",
+            )?;
+            let rows = q.query_map([], |r| r.get(0))?;
+            rows.collect()
+        })
+        .unwrap();
+    rows.join("\n")
 }
 
 #[test]
@@ -170,6 +192,12 @@ fn one_transcript_can_be_added_as_a_file() {
         !holds(&root.join("blobs"), "never imported"),
         "the transcript is not kept whole: it holds tool calls and their output"
     );
+    let kept = texts(&root);
+    assert!(
+        !kept.contains("eyJinvented"),
+        "the token you typed is masked"
+    );
+    assert!(kept.contains(ingest::credentials::MARKER));
 }
 
 /// Whether any file under `dir` contains `text`.

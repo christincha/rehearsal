@@ -5,8 +5,8 @@
 //! Two things are kept from a transcript: what you typed, and each turn's closing
 //! message, the agent's last text before it handed the turn back to you. Tool calls and
 //! their output, the agent's reasoning and its messages along the way, subagents, and
-//! the notices, reminders and commands the agent's program adds are not imported. Every
-//! text kept is masked for credentials ([`super::mask`]).
+//! the notices, reminders and commands the agent's program adds are not imported. Ingest
+//! masks credentials in the text kept, as in every record's (#129).
 //!
 //! Each is a `message` in the thread `<agent>:<session id>`, from you to the agent or
 //! from the agent to you, with the session's title as its subject when the log has one.
@@ -32,7 +32,6 @@ use regex::Regex;
 use serde_json::Value as Json;
 
 use super::envelope::{Body, Message, Recipients, Record};
-use super::mask::mask;
 use super::{Context, Parse, Parsed, Problem};
 
 /// The agent a Claude Code session is with, as a handle.
@@ -182,6 +181,7 @@ impl Session {
                     edited_at: None,
                     body: Body::Message(Message {
                         thread_id: thread.clone(),
+                        channel_id: None,
                         sender_id: from.into(),
                         recipients: Recipients {
                             to: vec![to.into()],
@@ -289,7 +289,7 @@ fn claude_session(lines: &[(usize, Json)]) -> Result<Session, Vec<Problem>> {
                 .as_str()
                 .map_or_else(|| format!("line {n}"), str::to_owned);
             turns.push(Turn {
-                prompt: Some((native, at, mask(typed))),
+                prompt: Some((native, at, typed.to_owned())),
                 ..Turn::default()
             });
             continue;
@@ -307,7 +307,7 @@ fn claude_session(lines: &[(usize, Json)]) -> Result<Session, Vec<Problem>> {
                             Some((prompt, ..)) => format!("closing {prompt}"),
                             None => "closing start".into(),
                         };
-                        turn.closing = Some((native, at, mask(text)));
+                        turn.closing = Some((native, at, text.to_owned()));
                         turn.working = false;
                     }
                 }
@@ -320,7 +320,7 @@ fn claude_session(lines: &[(usize, Json)]) -> Result<Session, Vec<Problem>> {
         agent: CLAUDE_CODE,
         id: id.ok_or_else(|| missing("session id"))?,
         project: project.unwrap_or_default(),
-        title: title.or(summary).map(|t| mask(t.trim())),
+        title: title.or(summary).map(|t| t.trim().to_owned()),
         turns,
     })
 }
@@ -392,14 +392,14 @@ fn codex_session(lines: &[(usize, Json)]) -> Result<Session, Vec<Problem>> {
                     .map_or_else(|| format!("line {n}"), str::to_owned);
                 if let (false, Some(at)) = (typed.trim().is_empty(), at) {
                     let t = turn_of(&mut turns, turn_id, &mut current);
-                    turns[t].prompt = Some((native, at, mask(typed.trim())));
+                    turns[t].prompt = Some((native, at, typed.trim().to_owned()));
                 }
             }
             Some("user_message") if !items => {
                 let typed = p["message"].as_str().unwrap_or_default().trim();
                 if let (false, Some(at)) = (typed.is_empty(), at) {
                     let t = turn_of(&mut turns, turn_id, &mut current);
-                    turns[t].prompt = Some((format!("line {n}"), at, mask(typed)));
+                    turns[t].prompt = Some((format!("line {n}"), at, typed.to_owned()));
                 }
             }
             Some("task_complete") => {
@@ -410,7 +410,7 @@ fn codex_session(lines: &[(usize, Json)]) -> Result<Session, Vec<Problem>> {
                         Some(turn) => format!("closing {turn}"),
                         None => format!("closing line {n}"),
                     };
-                    turns[t].closing = Some((native, at, mask(closing)));
+                    turns[t].closing = Some((native, at, closing.to_owned()));
                 }
                 current = None;
             }
