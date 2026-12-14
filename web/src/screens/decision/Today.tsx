@@ -269,7 +269,7 @@ export function LiveToday() {
         <Head title="Today" summary="Compare your options and practise a message before you decide." />
         <Section id="today.situations" title="Your first decision" note="You choose what to share">
           <ol className="first-steps">
-            <li><Pixel icon="mail" /><b>Bring one conversation</b>Choose one thread in <Link href="/sources?connect=gmail">Gmail</Link>, <Link href="/sources?connect=graph_mail">Outlook</Link> or <Link href="/sources?connect=slack">Slack</Link>, or share a file.</li>
+            <li><Pixel icon="mail" /><b>Bring one conversation</b>Tell your agent “use this chat”, share a file or pick a thread in <Link href="/sources?connect=gmail">Gmail</Link>, <Link href="/sources?connect=graph_mail">Outlook</Link> or <Link href="/sources?connect=slack">Slack</Link>.</li>
             <li><Pixel icon="map" /><b>Review the people</b>Confirm who is involved and what they asked for.</li>
             <li><Pixel icon="compare" /><b>Compare choices</b>See a suggested decision and try two ways to handle it. Nothing is sent.</li>
           </ol>
@@ -285,7 +285,7 @@ export function LiveToday() {
           </div>
           <details className="agent-import" ref={handoff} onToggle={e=>{if(!e.currentTarget.open) trySample(false);}}>
             <summary>{sample ? "Try the demo with an agent" : "Start intake with an agent"}</summary>
-            <p>{sample ? "Try Maya’s review request in a separate folder. Your own data stays untouched." : "Your agent can use an existing connector or file. It asks before reading or saving."}</p>
+            <p>{sample ? "Try Maya’s review request in a separate folder. Your own data stays untouched." : "To use an existing conversation, paste this request in that chat. Your agent previews your words before saving."}</p>
             <AgentRequest task={sample ? "demo" : "intake"} />
           </details>
         </Section>

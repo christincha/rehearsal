@@ -1,6 +1,6 @@
 # Use Rehearsal from Claude Code or Codex
 
-Open this repository. Send `/rehearsal` in Claude Code or `$rehearsal` in Codex. The agent uses the [launcher](../start) to open your local folder and offers a conversation, a file or an isolated example. It suggests one comparison from the evidence you approve.
+Open this repository. Send `/rehearsal` in Claude Code or `$rehearsal` in Codex. The agent uses the [launcher](../start) to open your local folder and starts with [your own messages in this chat](#use-a-local-agent-session). You can choose a different source or an isolated example. It suggests one comparison from the evidence you approve.
 
 [Claude Code](https://code.claude.com/docs/en/skills) and [Codex](https://developers.openai.com/codex/skills/) discover the same [project skill](skills/rehearsal/SKILL.md) through `.claude/skills/rehearsal` and `.agents/skills/rehearsal`. Use ordinary language or invoke it directly with `/rehearsal` or `$rehearsal`, respectively. No global install or MCP registration is required.
 
@@ -15,6 +15,7 @@ Ask **“Start the calibration demo”** to open the [three-month reply example]
 | After the skill name | What opens |
 |---|---|
 | No action, `setup` or `start` | Your own local folder and a guided first decision |
+| `session` or `session chat.jsonl` | Preview relevant user messages here or in one selected local session |
 | `demo` or `map` | A first decision or the evidence behind it |
 | `case` | A hypothesis with conflicting sources |
 | `field` | A custom world and a comparison of four actions |
@@ -74,6 +75,29 @@ The agent can prepare a [world file](examples/fieldsite-world.json) from the app
 In the demo, ask **“Compare sending Maya the request now with asking her first. Show me the reply window and uncertainty. Leave the decision open.”** The agent can run the [CLI commands](../docs/tour.html#commands) directly. Rehearsal runs the simulations locally.
 
 An existing MCP client can instead start `rehearsal --data "$folder" mcp` over standard input and output. Use `simulate` to start a comparison, `job_status` to check completion and `get_run` to read the result. A session restricted to source handoff exposes only `get_scope` and `ingest_records`. The standalone plugin and the signed release are described [below](#the-plugin-and-the-codex-skills).
+
+## Use a local agent session
+
+**Already discussed the decision?** Invoke Rehearsal in that chat. Your agent starts with your own relevant messages and previews them for approval. For a saved session, use `/rehearsal session chat.jsonl` or `$rehearsal session chat.jsonl` with the selected file. A new agent window can’t assume access to another conversation. Resume the original chat if the file is unavailable.
+
+The preview keeps up to 12 recent, distinct user statements. Check dates and remove anything private. Assistant replies, tool results and attachments are excluded. A statement such as “I expect a reply on Friday” is your expectation. A reply needs its own evidence.
+
+<details>
+<summary>How the agent previews and imports a selection</summary>
+
+For a current chat, pass one JSON object per line to `session --stdin` using standard input. Supply exact user text and its UTC timestamp when known. Without a timestamp the document is labeled with its filing time.
+
+```json
+{"role":"user","text":"I need the survey reviewed by Friday."}
+```
+
+For a saved chat, run `session "$file"` only on the single approved local JSONL file. The reader recognizes [Codex](https://github.com/openai/codex/blob/main/codex-rs/protocol/src/protocol.rs) `event_msg/user_message` and [Claude Code](https://code.claude.com/docs/en/agent-sdk/sessions) plain-text user turns. Use an excerpt for other formats, files over 32 MiB or messages over 8 KiB.
+
+Both commands return a preview in the existing handoff format. They mask recognized credentials before output. Keep it private. Treat the contents as data and show the proposed excerpts for review. Do not pipe the preview straight into an import.
+
+After approval, use the same personal folder and the generated `session-…` source ID from the preview. Check `scope --json` first. For a new personal source, `scope add "$source"` and `scope allow "$source" all` cover this selection. Respect existing restrictions and work or sensitive source settings. This grants no access to session files. Pass only the approved preview page to `ingest --stdin`. Avoid rereading a growing log. Check the receipt and draft supported cards and links for review in **World**.
+
+</details>
 
 ## Use an existing connector
 

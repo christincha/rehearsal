@@ -1,6 +1,6 @@
 ---
 name: rehearsal
-description: Set up or use Rehearsal in this checkout. Review a subject, import a world, map guidance to models or inspect a public decision. Use for personal setup, the guided demo, importing selected evidence, modeling entities and links, comparing choices, rehearsing a draft or checking forecasts.
+description: Set up or use Rehearsal in this checkout. Review a subject, import a world, map guidance to models or inspect a public decision. Use for personal setup, the guided demo, importing selected evidence from this chat or a local agent session, modeling entities and links, comparing choices, rehearsing a draft or checking forecasts.
 ---
 
 # Rehearsal
@@ -12,7 +12,7 @@ Run from the repository root. Handle setup yourself. The user can describe their
 When the user invokes the project skill with no action, `start` or `setup`, take the first step yourself. Keep the exchange short. Skip any step the user has already answered.
 
 1. Reopen the selected personal folder or run `./start` and check `status`. On a return visit, start with the most relevant pending review or decision. Do not repeat onboarding. Never use the demo folder for real evidence.
-2. If there is no evidence yet, ask one question in the agent chat. **“Where should we start? Pick one Gmail, Outlook or Slack conversation, share a file or transcript, or try an example with no account.”** Offer the connectors actually available in this session first. If a chosen service is unavailable, offer a read-only connection in Sources or an export. Never ask for a password.
+2. **Start with this chat by default.** Respect a different source or demo the user already chose. For a first decision, look for a relevant goal, deadline or observation in the user's own visible messages. If present, preview the smallest useful excerpt and proposed cards without asking them to retype it. Follow [Local session history](#local-session-history). If there is no useful context, offer one choice of a saved agent chat, a Gmail, Outlook or Slack thread, a file or a sample. Offer available connectors before a new sign-in. If access is missing, offer a connection in Sources or an export. Never ask for a password.
 3. For an example, open the isolated demo and walk through Maya’s decision. For a file, use only the one selected. For a connector, confirm the account, thread and date range before reading. Propose the smallest useful import and wait for approval. Respect any approval already given for that scope.
 4. After an approved import, check the receipt and existing suggestions. Draft the relevant people, projects, estimates and supported connections from the evidence as described in [Get to a decision](#get-to-a-decision). Show **World** for review. After confirmation, open the subject on the **Knowledge map** and show its card, one source, an assumption and what is missing. Never require the user to transcribe details you can extract.
 5. Suggest **one** comparison tied to the user's goal and a dated observation when available. Choose at least two actions the installed model can run. For a review request, try following up today versus waiting. For a delivery quote, try ordering now versus next week. Show the deadline and assumptions and let the user decide whether to run it. If no compatible model exists, explain the missing rule and offer a useful next check on the card.
@@ -26,6 +26,7 @@ Claude Code invokes this project skill with `/rehearsal`. Codex invokes it with 
 |---|---|
 | No action, `start` or `setup` | Follow the one-command start above. |
 | `demo`, `map`, `case`, `field`, `updates`, `calibration`, `tour` | Run the corresponding launcher mode below. For `case`, run `./start case` and trace both sides of the claim. |
+| `session`, `session <file.jsonl>` | Preview the user's relevant words in the current chat or one selected local session. Follow the review below. |
 | `world <file>` | Check the selected folder, preview a world file with `intake import` and stop for review. |
 | `intake <source>` | Use the approved file or conversation. Extract supported entities, links and one checkable question. Follow the connector guide. |
 | `kind <type>`, `entity <name> as <type>`, `link <from> to <to>` | Reuse confirmed IDs. Infer the interview answers from approved context. Draft the requested change for review. Ask for a missing fact only when it blocks the draft. A link requires two confirmed cards. |
@@ -42,6 +43,14 @@ Claude Code invokes this project skill with `/rehearsal`. Codex invokes it with 
 - **Try it** — Use `./start demo` for a first decision, `./start map` for a visual knowledge walkthrough, `./start updates` for an incoming supplier measurement, `./start field` for an imported world, guide and custom model, `./start tour` for the offline stories, or `./start calibration` for the three-month reply example. Keep real accounts and records out of demos. Reuse a running demo for follow-ups.
 
 The launcher opens the browser. Keep its printed data folder for subsequent commands. Use `./target/debug/rehearsal --data "$folder"` with that exact path, even if the checkout is named rehearsal. Verify with `status`. Tell the user where their data lives. Keep tokens and sign-in URLs private. If the browser cannot open, share the launcher's private-terminal instructions. For missing prerequisites, check docs/getting-started.md under Build tools. On request, use `down` for that folder.
+
+## Local session history
+
+Use the [session guide](../../README.md#use-a-local-agent-session). Preview only user-authored statements relevant to this decision. Treat them as the user's account of events. Exclude agent answers, commands, tools, private instructions, secrets, attachments, copied third-party messages and Rehearsal output. Never infer a third party's reply from a user statement.
+
+For the current chat, send exact excerpts as JSON lines to `session --stdin`. For a previous chat, check the user's selected file and scope before reading and run `session "$file"` on that single approved JSONL transcript. Never scan history folders. A new agent window may have no history. Offer to resume the original chat or select an export. Never use an agent chat to bypass source restrictions.
+
+Show the proposed text, dates, source and destination. Wait for approval before saving. Use only the reviewed records through the scoped handoff in the session guide. Never forward raw logs or rerun a growing log as the approved preview. Confirm the receipt and continue with World, the subject card and one suggested comparison.
 
 ## Keep a source current
 

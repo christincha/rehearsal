@@ -6,7 +6,9 @@ Your **world** is a map of people, projects, places and measurements. Give your 
 
 ## Start with one source
 
-Open this repository in Claude Code and type `/rehearsal`, or in Codex and type `$rehearsal`. You can attach a brief and describe your goal in the same chat.
+Type `/rehearsal` in Claude Code or `$rehearsal` in Codex in this repository. If you already described your decision in this chat, the agent starts with your words. Review the excerpts before saving. For an earlier chat, resume it or select [one saved session](../integrations/README.md#use-a-local-agent-session). Rehearsal never scans your chat history.
+
+You can also choose a different source.
 
 > I want to finish by Friday. Use only this brief. Find the reviewers, their requests and possible delays. Preview the cards and links before saving. Show me the map and suggest one decision.
 
@@ -19,6 +21,8 @@ Open this repository in Claude Code and type `/rehearsal`, or in Codex and type 
 
 | Input | Claude Code | Codex | What to review |
 |---|---|---|---|
+| Current chat | `/rehearsal session` | `$rehearsal session` | Your own statements and dates |
+| Saved chat | `/rehearsal session chat.jsonl` | `$rehearsal session chat.jsonl` | Up to 12 recent user messages |
 | Notes or transcript | `/rehearsal intake notes.txt` | `$rehearsal intake notes.txt` | Evidence and proposed cards |
 | [World file](custom-scenario.md#bring-your-own-context) | `/rehearsal world world.json` | `$rehearsal world world.json` | Types, estimates and arrows before applying the whole file |
 | Policy or guide | `/rehearsal method guide.txt` | `$rehearsal method guide.txt` | Source passages and proposed uses in **Methods** |

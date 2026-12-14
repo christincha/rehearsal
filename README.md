@@ -16,7 +16,7 @@ Open this repository and enter **one command in your agent chat**.
 |---|---|
 | `/rehearsal` | `$rehearsal` |
 
-Your agent opens the app. Pick one Gmail, Outlook or Slack thread, share a file, or **try a sample**. The agent checks for an existing connection and asks before reading or importing.
+Your agent opens the app and starts with [your words in this chat](docs/import-and-extend.md#start-with-one-source). You can also choose a saved agent chat, a Gmail, Outlook or Slack thread, a file, or **a sample**. You approve what gets imported.
 
 Review the people, projects and links your agent drafts in **World**. [Open a card on the map](docs/media/demos/map.md) to see evidence, assumptions and what’s missing. Your agent suggests one [comparison](docs/media/demos/review.md) and explains when another source could help. Later, [check the result](docs/media/demos/calibration.md).
 
