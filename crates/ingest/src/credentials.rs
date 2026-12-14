@@ -19,11 +19,21 @@
 //!
 //! Only the credential goes; the words around it stay. Masking is idempotent: masked text
 //! masks to itself, so a record keeps one identity however often it is masked.
+//!
+//! Records stored before ingest masked are masked once, in place (#147), by [`mask_stored`]: the
+//! server runs it at start ([`mask_stored_once`]). Each keeps its id, so whatever cites it
+//! still finds it, and takes the text and content key ingest gives the same item today,
+//! so adding the item again finds it. Its raw item stays in `blobs/`.
 
+use std::collections::BTreeMap;
 use std::sync::LazyLock;
 
-use kernel::nouns::{Event, Value};
+use kernel::nouns::{Event, EventId, Time, Value};
 use regex::Regex;
+use store::rusqlite::{OptionalExtension, params};
+use store::{Db, Masked};
+
+use crate::{IngestError, Result};
 
 /// What a credential is replaced by.
 pub const MARKER: &str = "[masked credential]";
@@ -181,4 +191,74 @@ fn mask_key(key: &str) -> String {
         }
         _ => mask_with(&FOLDED, key).0,
     }
+}
+
+/// Mask the credentials in records stored before ingest masked them. Each live record is
+/// masked as ingest masks a new one ([`mask_record`]), newest first, so of records that
+/// mask to the same content key the newest keeps it; [`FIELD`] adds what was found to
+/// what was counted before. The store rewrites each in place, in every copy of its text
+/// ([`Db::mask`]). A record with nothing to mask is left as it is, so running this again
+/// changes nothing.
+pub fn mask_stored(db: &Db) -> Result<Masked> {
+    // The fields as stored: a read through the store shows evidence retention
+    // redirected, which is not the record's own provenance.
+    let rows: Vec<(String, String, Option<String>)> = db.read_sql(|c| {
+        let mut q = c.prepare(
+            "SELECT id, fields, content_key FROM observed WHERE erased = 0 ORDER BY seq DESC",
+        )?;
+        let rows = q.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?;
+        rows.collect()
+    })?;
+    let mut masked = Vec::new();
+    for (id, fields, content_key) in rows {
+        let fields: BTreeMap<String, Value> = serde_json::from_str(&fields)
+            .map_err(|e| IngestError::Store(format!("record {id}: {e}")))?;
+        let mut e = Event::draft("", Time::EARLIEST, Vec::new(), fields);
+        e.id = EventId::new(id);
+        e.content_key = content_key;
+        let before = e.number(FIELD).unwrap_or(0.0);
+        let found = mask_record(&mut e);
+        if found > 0 {
+            e.fields
+                .insert(FIELD.into(), Value::Number(before + found as f64));
+            masked.push(e);
+        }
+    }
+    Ok(db.mask(&masked)?)
+}
+
+/// The name [`mask_stored`] is kept under once it has run on a folder. A change to what
+/// is taken for a credential takes a new name, so folders are masked again with it.
+const PASS: &str = "credentials masked in stored records (#129)";
+
+/// [`mask_stored`], once per data folder: the server runs it at start, before it serves.
+/// What it did, or `None` when it had run already.
+pub fn mask_stored_once(db: &Db, now: Time) -> Result<Option<Masked>> {
+    db.write_sql(|tx| {
+        tx.execute_batch(
+            "CREATE TABLE IF NOT EXISTS ingest_passes (
+                name TEXT PRIMARY KEY,
+                done_at INTEGER NOT NULL
+            ) STRICT;",
+        )
+    })?;
+    let done: Option<i64> = db.read_sql(|c| {
+        c.query_row(
+            "SELECT done_at FROM ingest_passes WHERE name = ?1",
+            [PASS],
+            |r| r.get(0),
+        )
+        .optional()
+    })?;
+    if done.is_some() {
+        return Ok(None);
+    }
+    let masked = mask_stored(db)?;
+    db.write_sql(|tx| {
+        tx.execute(
+            "INSERT INTO ingest_passes (name, done_at) VALUES (?1, ?2)",
+            params![PASS, now.0],
+        )
+    })?;
+    Ok(Some(masked))
 }
