@@ -18,6 +18,7 @@ use sha2::{Digest, Sha256};
 pub mod audio;
 pub mod decimal;
 pub mod envelope;
+pub mod notices;
 pub mod sniff;
 pub mod table;
 
@@ -31,6 +32,7 @@ mod pst;
 mod time;
 
 use envelope::{Origin, Record, envelope, hex};
+pub use notices::Notices;
 pub use table::{Mapping, pack_mappings};
 
 /// What kind of file a source reads.

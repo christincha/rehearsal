@@ -4375,6 +4375,7 @@ dependencies = [
  "lopdf",
  "mail-parser",
  "outlook-pst",
+ "regex",
  "reqwest",
  "rusqlite",
  "serde",
