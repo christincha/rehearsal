@@ -1,5 +1,6 @@
 import { ForYou, type Personal } from "./ForYou";
 import { Thinking } from "./Thinking";
+import { Capture } from "../../capture/Capture";
 import { Pixel } from "../../parts/Pixel";
 import { NextDecision } from "../Connections";
 import { useRef, useState } from "react";
@@ -243,7 +244,8 @@ function Changes({updates,busy,mark}:{updates:Update[];busy:boolean;mark:(ids:st
 }
 
 export function LiveToday() {
-  const { vs, data: v, busy, post, notice } = useRemote<TodayData>("/view/today");
+  const { vs, data: v, busy, post, notice, refresh } = useRemote<TodayData>("/view/today");
+  const known = v ? v.people.map((id) => ({ id, name: v.starters.subjects[id]?.name ?? id, kind: v.starters.subjects[id]?.kind ?? "" })) : [];
   const [describe, open] = useState(() => new URLSearchParams(location.search).has("describe"));
   const [newId, added] = useState("");
   const [sample, trySample] = useState(false);
@@ -267,6 +269,7 @@ export function LiveToday() {
     return (
       <Frame vs={vs} title="Today">
         <Head title="Today" summary="Compare your options and practise a message before you decide." />
+        <Capture known={known} onSaved={() => refresh()} />
         <Section id="today.situations" title="Your first decision" note="You choose what to share">
           <ol className="first-steps">
             <li><Pixel icon="mail" /><b>Bring one conversation</b>Tell your agent “use this chat”, share a file or pick a thread in <Link href="/sources?connect=gmail">Gmail</Link>, <Link href="/sources?connect=graph_mail">Outlook</Link> or <Link href="/sources?connect=slack">Slack</Link>.</li>
@@ -398,6 +401,7 @@ export function LiveToday() {
       {v && board && (
         <div className="cols">
           <div className="stack">
+            <Capture known={known} onSaved={() => refresh()} />
             <ForYou v={v} visible={[...cards, ...held]} busy={busy} save={goal=>void post("/decision/priority",goal)} />
             {!!v.updates?.length && <Changes updates={v.updates} busy={busy} mark={ids=>void post("/decision/seen",ids)} />}
             {describe &&
