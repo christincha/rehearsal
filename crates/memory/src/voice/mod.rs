@@ -27,7 +27,6 @@ use store::rusqlite::params;
 
 pub use measure::{BY_READER, SHOWN};
 
-use crate::text::day;
 use crate::{Memory, MemoryError, Result};
 use measure::{Built, Read, lines_of};
 
@@ -167,11 +166,9 @@ impl VoiceCard {
                 note: "Not written in your voice: your card has no line left to use.".into(),
             };
         }
-        let mut contents = vec![Content::own(format!(
-            "How you write, read from {} messages you sent before {}:",
-            self.sent,
-            day(self.as_of)
-        ))];
+        // No date and no count here: the same lines are the same prompt, so asking again
+        // reads the first draft's words from the cache.
+        let mut contents = vec![Content::own("How you write, read from messages you sent:")];
         contents.extend(lines.iter().map(|l| {
             if l.edited {
                 Content::own(l.text.clone())
