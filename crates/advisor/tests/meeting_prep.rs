@@ -366,6 +366,78 @@ fn before_a_meeting_a_check_in_lists_what_is_open_with_each_person_in_it() {
     }
 }
 
+/// Sentence 1. An ask read off a message (#127) is both an event and an item you owe. It
+/// is listed once, as her ask, with what she asked for; a promise you made stays under
+/// what you owe.
+#[test]
+fn an_ask_read_off_a_message_is_listed_once_with_what_was_asked() {
+    let db = fresh("meeting-ask");
+    let world = people();
+    let now = raised();
+    let to_maya = mail(
+        &db,
+        "m-venue",
+        YOU,
+        MAYA,
+        now,
+        "I'll send you the venue list by Wednesday.",
+    );
+    promises(
+        &db,
+        &world,
+        &to_maya,
+        vec![found(
+            "I'll send you the venue list by Wednesday.",
+            "send the venue list",
+            Some("2026-03-18"),
+        )],
+        1,
+    );
+    let asked_at = now.plus(Span(60));
+    mail(
+        &db,
+        "m-ask",
+        MAYA,
+        YOU,
+        asked_at,
+        "Could you send me the cedar survey notes?",
+    );
+    Advisor::new(&db, &world, templates())
+        .unwrap()
+        .pass(asked_at.plus(Span(60)))
+        .unwrap();
+    let item = Commitments::open(&db)
+        .unwrap()
+        .all()
+        .unwrap()
+        .into_iter()
+        .find(|i| i.record.as_str() == "m-ask")
+        .expect("the pass keeps her ask as an item you owe");
+    meeting(
+        &db,
+        "cal-planning",
+        "Weekly planning",
+        monday_ten(),
+        MAYA,
+        &[YOU],
+        asked_at,
+    );
+
+    let d = Delivery::new(&db, &world, utc()).unwrap();
+    d.tick(&templates(), &Silent, its_batch()).unwrap();
+    let [c] = before_meetings(&d).try_into().unwrap();
+    let maya = &c.meeting.as_ref().unwrap().people[0];
+    let asks: Vec<(Time, Option<&str>)> = maya
+        .asks
+        .iter()
+        .map(|a| (a.at, a.what.as_deref()))
+        .collect();
+    assert_eq!(asks, [(asked_at, Some(item.what.as_str()))], "{maya:#?}");
+    let owed: Vec<&str> = maya.you_owe.iter().map(|p| p.what.as_str()).collect();
+    assert_eq!(owed, ["send the venue list"], "her ask is not listed twice");
+    assert_eq!(c.text.matches(&item.what).count(), 1, "{:?}", c.text);
+}
+
 /// Sentence 3. It goes out in the batch before the meeting, not before, and once. It is
 /// a check-in: of four situations raised that morning, the daily limit still lets three
 /// out, and the check-in goes out besides.

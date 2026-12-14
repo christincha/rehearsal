@@ -9,6 +9,8 @@
 //! - The people in it are its organiser and its attendees whose address is one of a
 //!   person's keys. Its series is the entity its title is a key of, such as the meeting
 //!   whose `series` is "weekly planning".
+//! - An ask read off a message is an event and also an item you owe (#127). It is listed
+//!   once, as their ask, with what they asked for.
 //! - Raising it at the meeting is a choice that puts an event of the series' kind on the
 //!   clock, such as an item on its agenda. A situation about the series, or about a person
 //!   in the meeting, that lists one is listed.
@@ -30,14 +32,11 @@ use serde::{Deserialize, Serialize};
 
 use super::checkins::{CheckIn, CheckInKind, Moved};
 use super::{Delivery, clock, tables};
+use crate::situations::asks::{ANSWERED, ASKED_YOU};
 use crate::situations::{Advisor, Error, Result, Situation, State, display_name};
 
 /// A calendar record's type in the envelope (§10).
 pub const CALENDAR: &str = "event";
-/// They asked you for something (the people pack).
-pub const ASKED_YOU: &str = "people/asked_you";
-/// You answered something they asked (the people pack).
-pub const ANSWERED: &str = "people/answered";
 
 /// The meeting a check-in prepares you for.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -73,6 +72,8 @@ pub struct OpenAsk {
     /// The record of the ask.
     pub event: EventId,
     pub at: Time,
+    /// What they asked for, when the ask was read off a message (#127).
+    pub what: Option<String>,
 }
 
 /// An open action item between you and them.
@@ -111,11 +112,10 @@ impl Meeting {
         let mut lines = vec![format!("before \"{}\" at {when}.", self.title)];
         for p in &self.people {
             let mut said: Vec<String> = Vec::new();
-            said.extend(
-                p.asks
-                    .iter()
-                    .map(|a| format!("asked you on {}, not answered", day(a.at))),
-            );
+            said.extend(p.asks.iter().map(|a| match &a.what {
+                Some(what) => format!("asked you on {}, not answered: \"{what}\"", day(a.at)),
+                None => format!("asked you on {}, not answered", day(a.at)),
+            }));
             let promise = |how: &str, x: &Promise| match x.due {
                 Some(d) => format!("{how} \"{}\" by {}", x.what, day(d)),
                 None => format!("{how} \"{}\"", x.what),
@@ -305,22 +305,8 @@ impl<'a> Delivery<'a> {
             if Some(&entity) == series.as_ref() || people.iter().any(|p| p.entity == entity) {
                 continue;
             }
-            let asks = open
-                .asks
-                .iter()
-                .filter(|a| a.touches(&entity))
-                .filter(|a| {
-                    !open
-                        .answers
-                        .iter()
-                        .any(|x| x.touches(&entity) && x.at > a.at)
-                })
-                .map(|a| OpenAsk {
-                    event: a.id.clone(),
-                    at: a.at,
-                })
-                .collect();
-            let mut you_owe = Vec::new();
+            // What you owe them, each with the record it came from.
+            let mut you_owe: Vec<(Option<EventId>, Promise)> = Vec::new();
             let mut owed_to_you = Vec::new();
             if let Some(items) = &open.items {
                 for b in items.between(&entity, &open.handles).map_err(store)? {
@@ -333,17 +319,43 @@ impl<'a> Delivery<'a> {
                         due: b.due,
                     };
                     match b.way {
-                        Way::YouOwe => you_owe.push(p),
+                        Way::YouOwe => {
+                            let from = items.item(&p.item).map_err(store)?.map(|i| i.record);
+                            you_owe.push((from, p));
+                        }
                         Way::OwedToYou => owed_to_you.push(p),
                     }
                 }
             }
+            // An ask read off a message is also an item you owe: it is listed once, here.
+            let asks = open
+                .asks
+                .iter()
+                .filter(|a| a.touches(&entity))
+                .filter(|a| {
+                    !open
+                        .answers
+                        .iter()
+                        .any(|x| x.touches(&entity) && x.at > a.at)
+                })
+                .map(|a| {
+                    let record = a.fields.get("record").and_then(Value::as_text);
+                    let item = you_owe.iter().position(|(from, _)| {
+                        record.is_some() && from.as_ref().map(EventId::as_str) == record
+                    });
+                    OpenAsk {
+                        event: a.id.clone(),
+                        at: a.at,
+                        what: item.map(|i| you_owe.remove(i).1.what),
+                    }
+                })
+                .collect();
             let person = Person {
                 name: display_name(self.db(), world, &entity)?,
                 to_raise: to_raise(&entity),
                 entity,
                 asks,
-                you_owe,
+                you_owe: you_owe.into_iter().map(|(_, p)| p).collect(),
                 owed_to_you,
             };
             let empty = person.asks.is_empty()
